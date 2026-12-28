@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BiteNote — Mindful Eating Log</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BiteNote">
+  <meta name="theme-color" content="#3D6B5E" id="meta-theme-color">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="13" r="6.5" stroke="#F7F5F0" stroke-width="1.8"/>
+            <path d="M12 6.5c0-2.6 2.2-3.5 4-3-0.3 2-1.8 3.5-4 3z" fill="#E3B89C"/>
+            <path d="M8.5 13c0 2 1.6 3.5 3.5 3.5s3.5-1.5 3.5-3.5H8.5z" fill="#F7F5F0" fill-opacity="0.88"/>
+          </svg>
+        </div>
+        <div>
+          <h1>BiteNote</h1>
+          <p id="header-subtitle">Mindful eating log</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-demo-pill" type="button" class="pill-demo hidden">Demo data</button>
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode" class="icon-btn"></button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section id="view-today" class="fade-in stack">
+        <div id="demo-banner" class="demo-banner hidden">
+          <span>Showing sample entries so charts look alive.</span>
+          <button id="btn-clear-sample-banner" type="button" class="btn btn-terra">Clear Sample</button>
+        </div>
+
+        <div class="row">
+          <div class="seg">
+            <button id="btn-mode-day" type="button" class="active">Day View</button>
+            <button id="btn-mode-history" type="button">History</button>
+          </div>
+          <button id="btn-jump-today" type="button" class="btn-ghost">Jump to Today</button>
+        </div>
+
+        <div id="week-strip-wrap" class="card stack-sm">
+          <div class="row">
+            <button id="btn-prev-day" type="button" aria-label="Previous day" class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span id="selected-date-label" class="text-sm font-semibold">Today</span>
+            <button id="btn-next-day" type="button" aria-label="Next day" class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div id="week-strip" class="grid-7"></div>
+        </div>
+
+        <div id="eating-window-card" class="card stack-sm">
+          <div class="row">
+            <div>
+              <p class="kpi-label" style="text-transform:uppercase;letter-spacing:0.05em">Eating Window</p>
+              <div class="flex items-center gap-2">
+                <span id="window-duration" class="kpi-val">—</span>
+                <span id="window-range" class="kpi-sub">No bites logged yet</span>
+              </div>
+            </div>
+            <div id="window-badge" class="hidden rounded-full px-2.5 py-1 text-[11px] font-medium"></div>
+          </div>
+          <div>
+            <div class="window-bar">
+              <div id="window-late-zone" class="window-late"></div>
+              <div id="window-active-bar" class="absolute top-0 bottom-0 rounded-full bg-sage-600" style="left:0%;width:0%"></div>
+              <div id="window-dots" class="absolute" style="inset:0"></div>
+            </div>
+            <div class="window-axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+          </div>
+          <div class="grid-3" style="padding-top:8px;border-top:1px solid var(--border-soft)">
+            <div class="text-center"><p id="stat-day-count" class="font-bold" style="margin:0;font-size:16px">0</p><p class="kpi-sub">Logged</p></div>
+            <div class="text-center"><p id="stat-day-home" class="font-bold kpi-sage" style="margin:0;font-size:16px">0</p><p class="kpi-sub">Home-cooked</p></div>
+            <div class="text-center"><p id="stat-streak" class="font-bold kpi-terra" style="margin:0;font-size:16px">0d</p><p class="kpi-sub">Gentle streak</p></div>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <input id="search-input" type="search" placeholder="Search meals, notes, or tags...">
+          <div id="filter-chips" class="chips"></div>
+        </div>
+
+        <div id="timeline-list" class="stack-sm"></div>
+      </section>
+
+      <section id="view-log" class="hidden fade-in stack">
+        <div class="row">
+          <div>
+            <h2 id="log-heading" style="margin:0;font-size:18px">Quick Check-In</h2>
+            <p class="kpi-sub">Notice what you had — no calorie math needed.</p>
+          </div>
+          <button id="btn-cancel-edit" type="button" class="btn hidden">Cancel Edit</button>
+        </div>
+
+        <form id="meal-form" class="stack">
+          <input type="hidden" id="meal-id" value="">
+          <div class="card stack-sm">
+            <div class="row"><span class="field-label" style="margin:0">Photo (Optional)</span><span id="photo-meta" class="kpi-sub kpi-sage hidden"></span></div>
+            <div id="photo-preview-wrap" class="hidden relative rounded-xl overflow-hidden">
+              <img id="photo-preview" src="" alt="Meal preview" class="w-full h-44 object-cover">
+              <button id="btn-remove-photo" type="button" aria-label="Remove photo" class="absolute top-2 right-2 icon-btn" style="background:rgba(20,25,23,0.72);color:#fff">✕</button>
+            </div>
+            <div class="grid-2">
+              <label class="btn btn-sage">Take Photo<input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden"></label>
+              <label class="btn">From Gallery<input id="input-gallery" type="file" accept="image/*" class="hidden"></label>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="field"><label for="meal-title">What did you have?</label><input id="meal-title" type="text" placeholder="e.g., Greek yogurt with berries & walnuts"></div>
+            <div class="field"><span class="field-label">Meal Type</span><div id="meal-type-group" class="wrap-chips"></div></div>
+            <div class="field"><label for="meal-timestamp">Time</label><input id="meal-timestamp" type="datetime-local"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="field"><span class="field-label">Source</span><div id="source-group" class="grid-2"></div></div>
+            <div class="field"><span class="field-label">Quick Balance Tags</span><div id="balance-tags-group" class="wrap-chips"></div></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row"><span class="field-label" style="margin:0">Mindful Check-in (Optional)</span><span class="kpi-sub">Tap again to clear</span></div>
+            <div class="row"><span class="text-xs">Hunger before</span><div id="rating-hunger" class="flex gap-1.5"></div></div>
+            <div class="row"><span class="text-xs">Fullness after</span><div id="rating-fullness" class="flex gap-1.5"></div></div>
+            <div class="row"><span class="text-xs">Energy / Mood</span><div id="rating-energy" class="flex gap-1.5"></div></div>
+            <div class="field"><label for="meal-note">Quick note</label><textarea id="meal-note" rows="2" placeholder="How did it feel? Cravings, context..."></textarea></div>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-delete-entry" type="button" class="btn btn-terra hidden">Delete</button>
+            <button type="submit" id="btn-save-meal" class="btn btn-primary flex-1" style="padding:13px 16px;font-size:14px">Save Entry</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="view-trends" class="hidden fade-in stack">
+        <div class="row">
+          <div><h2 style="margin:0;font-size:18px">Gentle Trends</h2><p class="kpi-sub">Patterns over time, zero guilt.</p></div>
+          <div class="seg">
+            <button type="button" data-range="7" class="range-btn active">7D</button>
+            <button type="button" data-range="14" class="range-btn">14D</button>
+            <button type="button" data-range="30" class="range-btn">30D</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><p class="kpi-label">Logging Streak</p><p id="kpi-streak" class="kpi-val kpi-sage">—</p><p id="kpi-days-active" class="kpi-sub">—</p></div>
+          <div class="card"><p class="kpi-label">Avg Eating Window</p><p id="kpi-window" class="kpi-val">—</p><p id="kpi-late-nights" class="kpi-sub kpi-terra">—</p></div>
+          <div class="card"><p class="kpi-label">Home-Cooked Share</p><p id="kpi-home-pct" class="kpi-val kpi-sage">—</p><p id="kpi-home-sub" class="kpi-sub">—</p></div>
+          <div class="card"><p class="kpi-label">Avg Energy / Mood</p><p id="kpi-energy" class="kpi-val">—</p><p id="kpi-fullness" class="kpi-sub">—</p></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="row"><div><h3 style="margin:0;font-size:14px">Eating Window Consistency</h3><p class="kpi-sub">First-to-last bite · late-night highlighted</p></div><span id="chart-cutoff-label" class="pill-demo">9p cutoff</span></div>
+          <div class="chart-box"><canvas id="chart-window"></canvas></div>
+        </div>
+        <div class="card stack-sm">
+          <h3 style="margin:0;font-size:14px">Home-Cooked vs. Out & Takeout</h3>
+          <div class="source-grid"><div class="chart-box-sm"><canvas id="chart-source"></canvas></div><div id="source-legend" class="stack-sm"></div></div>
+        </div>
+        <div class="card stack-sm">
+          <h3 style="margin:0;font-size:14px">Balance Tag Frequency</h3>
+          <div class="chart-box"><canvas id="chart-tags"></canvas></div>
+        </div>
+        <div class="card stack-sm">
+          <h3 style="margin:0;font-size:14px">Energy & Fullness Patterns</h3>
+          <div class="chart-box-sm"><canvas id="chart-mood"></canvas></div>
+        </div>
+      </section>
+
+      <section id="view-activity" class="hidden fade-in stack">
+        <div><h2 style="margin:0;font-size:18px">Activity & Correlation</h2><p class="kpi-sub">Connect movement & sleep to eating rhythms.</p></div>
+        <div class="info-banner">
+          <strong>Privacy-First, Local-Only Sync:</strong> Standalone web apps cannot directly read live Android Health Connect or deprecated Google Fit REST APIs without a backend server. Everything below runs 100% locally on your device.
+        </div>
+        <div class="card stack-sm">
+          <div><p class="kpi-label kpi-sage" style="text-transform:uppercase;font-size:10px">Option 1</p><h3 style="margin:2px 0 0;font-size:14px">Import Google Fit CSV / JSON</h3></div>
+          <label class="dropzone"><span class="text-xs font-semibold kpi-sage">Tap to select Daily activity metrics.csv or JSON</span><span class="kpi-sub">Processed privately in your browser</span><input id="input-activity-file" type="file" accept=".csv,.json,text/csv,application/json" class="hidden"></label>
+        </div>
+        <div class="card stack-sm">
+          <div><p class="kpi-label kpi-sage" style="text-transform:uppercase;font-size:10px">Option 2</p><h3 style="margin:2px 0 0;font-size:14px">Quick Manual Daily Log</h3></div>
+          <form id="activity-form" class="stack-sm">
+            <div class="grid-2">
+              <div class="field"><label for="act-date">Date</label><input id="act-date" type="date"></div>
+              <div class="field"><label for="act-steps">Steps</label><input id="act-steps" type="number" min="0" placeholder="8200"></div>
+              <div class="field"><label for="act-minutes">Active Min</label><input id="act-minutes" type="number" min="0" placeholder="42"></div>
+              <div class="field"><label for="act-sleep">Sleep (hrs)</label><input id="act-sleep" type="number" step="0.1" min="0" max="24" placeholder="7.5"></div>
+              <div class="field"><label for="act-calories">Cal Burned</label><input id="act-calories" type="number" min="0" placeholder="Optional"></div>
+              <div class="field"><label for="act-weight">Weight (lbs)</label><input id="act-weight" type="number" step="0.1" min="0" placeholder="Optional"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Save Daily Activity</button>
+          </form>
+        </div>
+        <div id="correlation-insights" class="stack-sm"></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:14px">Meal Timing vs. Next-Day Sleep & Energy</h3><div class="chart-box"><canvas id="chart-corr-timing"></canvas></div></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:14px">Home-Cooked vs. Out & Daily Steps</h3><div class="chart-box"><canvas id="chart-corr-steps"></canvas></div></div>
+        <div class="card stack-sm"><h3 style="margin:0;font-size:14px">Recent Activity Log</h3><div id="activity-table-wrap"></div></div>
+      </section>
+
+      <section id="view-settings" class="hidden fade-in stack">
+        <div><h2 style="margin:0;font-size:18px">Settings & Data</h2><p class="kpi-sub">All data stays privately on your device.</p></div>
+        <div class="card stack-sm">
+          <div class="row"><div><p class="text-sm font-semibold" style="margin:0">Appearance</p><p class="kpi-sub">Calm warm light or dark slate</p></div><button id="btn-settings-theme" type="button" class="btn">Switch</button></div>
+          <div class="row" style="padding-top:10px;border-top:1px solid var(--border-soft)"><div><p class="text-sm font-semibold" style="margin:0">Late-Night Cutoff</p><p class="kpi-sub">Highlights bites after this hour</p></div><select id="select-cutoff" style="width:auto"><option value="20">8:00 PM</option><option value="20.5">8:30 PM</option><option value="21">9:00 PM</option><option value="21.5">9:30 PM</option><option value="22">10:00 PM</option></select></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="row"><span class="kpi-label" style="text-transform:uppercase">Sample Data</span><span id="settings-storage-stats" class="kpi-sub">0 entries</span></div>
+          <div class="grid-2">
+            <button id="btn-load-sample" type="button" class="btn btn-sage">Load Demo Week</button>
+            <button id="btn-clear-sample" type="button" class="btn btn-terra">Clear Sample Data</button>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <span class="kpi-label" style="text-transform:uppercase">Backup & Export</span>
+          <div class="grid-2">
+            <button id="btn-export-meals-csv" type="button" class="btn">Meals CSV</button>
+            <button id="btn-export-activity-csv" type="button" class="btn">Activity CSV</button>
+            <button id="btn-export-json" type="button" class="btn">Backup JSON</button>
+            <label class="btn">Import Backup<input id="input-import-json" type="file" accept=".json,application/json" class="hidden"></label>
+          </div>
+          <button id="btn-reset-all" type="button" class="btn btn-terra w-full">Reset All Data</button>
+        </div>
+        <div class="card stack-sm">
+          <div class="guide-box"><strong>Pin to Android Home Screen:</strong> Chrome → <strong>⋮</strong> → <strong>Add to Home screen</strong> → <strong>Install</strong>.</div>
+          <div class="guide-box"><strong>Export Google Fit Data:</strong> Visit <strong>takeout.google.com</strong>, export <strong>Fit</strong>, and upload <code>Daily activity metrics.csv</code> on the <strong>Activity</strong> tab.</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="grid-5 items-end">
+        <button type="button" data-tab="today" class="nav-btn text-sage-600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg><span>Today</span></button>
+        <button type="button" data-tab="trends" class="nav-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>Trends</span></button>
+        <div class="fab-wrap"><button type="button" id="fab-log" data-tab="log" aria-label="Log meal" class="fab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><span class="text-[10px] font-semibold" style="color:var(--text-muted);margin-top:2px">Log</span></div>
+        <button type="button" data-tab="activity" class="nav-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg><span>Activity</span></button>
+        <button type="button" data-tab="settings" class="nav-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg><span>Settings</span></button>
+      </div>
+    </nav>
+
+    <div id="confirm-modal" class="modal-backdrop hidden">
+      <div class="modal-card stack-sm">
+        <h3 id="confirm-title" style="margin:0;font-size:16px">Are you sure?</h3>
+        <p id="confirm-message" class="kpi-sub" style="line-height:1.45"></p>
+        <div class="grid-2"><button id="confirm-cancel" type="button" class="btn">Cancel</button><button id="confirm-ok" type="button" class="btn btn-terra">Confirm</button></div>
+      </div>
+    </div>
+
+    <div id="photo-modal" class="modal-backdrop hidden">
+      <div class="modal-card" style="padding:0;overflow:hidden;background:#141917">
+        <img id="photo-modal-img" src="" alt="Meal photo" style="width:100%;max-height:70vh;object-fit:contain;display:block">
+        <div class="row" style="padding:10px 12px;color:#fff"><p id="photo-modal-caption" class="text-xs truncate" style="margin:0"></p><button id="photo-modal-close" type="button" class="btn" style="padding:5px 10px">Close</button></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="storage.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
