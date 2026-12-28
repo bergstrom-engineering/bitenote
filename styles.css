@@ -1,0 +1,31 @@
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html, body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+.app-shell {
+  padding-top: var(--safe-top);
+  padding-bottom: calc(84px + var(--safe-bottom));
+}
+.bottom-nav {
+  padding-bottom: calc(6px + var(--safe-bottom));
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.tap-scale {
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.tap-scale:active { transform: scale(0.96); }
+.fade-in { animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-backdrop {
+  background: rgba(20, 25, 23, 0.45);
+  backdrop-filter: blur(4px);
+}
